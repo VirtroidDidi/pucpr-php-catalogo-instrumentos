@@ -1,5 +1,5 @@
 <?php
-// 1. Trava de Segurança (Só logado entra)
+// Verificação de controle de acesso: garante que a página seja acessada apenas por sessões autenticadas
 session_start();
 if (!isset($_SESSION['usuario_id'])) {
     header("Location: index.php");
@@ -9,7 +9,6 @@ if (!isset($_SESSION['usuario_id'])) {
 require_once 'conexao.php';
 $mensagem = '';
 
-// 2. Busca as famílias no banco para preencher o campo <select>
 try {
     $stmtFamilias = $pdo->query("SELECT * FROM familias ORDER BY nome");
     $familias = $stmtFamilias->fetchAll(PDO::FETCH_ASSOC);
@@ -17,7 +16,6 @@ try {
     die("Erro ao carregar famílias: " . $e->getMessage());
 }
 
-// 3. Verifica se o formulário foi enviado (INSERT)
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $nome = trim($_POST['nome']);
     $familia_id = $_POST['familia_id'];
@@ -27,16 +25,13 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         $mensagem = "<div class='alert alert-warning'>O nome e a família são obrigatórios.</div>";
     } else {
         try {
-            // Prepara a query SQL de Inserção
             $sql = "INSERT INTO instrumentos (nome, descricao, familia_id) VALUES (:nome, :descricao, :familia_id)";
             $stmt = $pdo->prepare($sql);
             
-            // Substitui os links de segurança pelos dados digitados
             $stmt->bindParam(':nome', $nome);
             $stmt->bindParam(':descricao', $descricao);
             $stmt->bindParam(':familia_id', $familia_id);
             
-            // Executa a query
             if ($stmt->execute()) {
                 $mensagem = "<div class='alert alert-success'>Instrumento adicionado com sucesso! <a href='painel.php'>Voltar ao painel</a>.</div>";
             }

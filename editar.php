@@ -8,7 +8,6 @@ if (!isset($_SESSION['usuario_id'])) {
 require_once 'conexao.php';
 $mensagem = '';
 
-// 1. Puxar as famílias para o select
 try {
     $stmtFamilias = $pdo->query("SELECT * FROM familias ORDER BY nome");
     $familias = $stmtFamilias->fetchAll(PDO::FETCH_ASSOC);
@@ -16,7 +15,6 @@ try {
     die("Erro ao carregar famílias: " . $e->getMessage());
 }
 
-// 2. Se o formulário foi enviado (Ação de SALVAR as alterações)
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $id = $_POST['id'];
     $nome = trim($_POST['nome']);
@@ -39,7 +37,6 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         $mensagem = "<div class='alert alert-danger'>Erro ao atualizar: " . $e->getMessage() . "</div>";
     }
 } 
-// 3. Se acabou de acessar a página (Ação de CARREGAR os dados atuais)
 else if (isset($_GET['id'])) {
     $id = $_GET['id'];
     
@@ -50,7 +47,6 @@ else if (isset($_GET['id'])) {
     
     $instrumento = $stmt->fetch(PDO::FETCH_ASSOC);
     
-    // Se tentou editar um ID que não existe, volta pro painel
     if (!$instrumento) {
         header("Location: painel.php");
         exit;

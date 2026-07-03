@@ -1,8 +1,6 @@
 <?php
-// 1. Inicia a sessão (O "crachá" do usuário)
 session_start();
 
-// Se o usuário já estiver logado, manda ele direto pro painel
 if (isset($_SESSION['usuario_id'])) {
     header("Location: painel.php");
     exit;
@@ -10,34 +8,28 @@ if (isset($_SESSION['usuario_id'])) {
 
 require_once 'conexao.php';
 
-$erro = ''; // Variável para mensagens de erro
+$erro = ''; 
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $email = $_POST['email'];
     $senha = $_POST['senha'];
 
-    // 2. Busca o usuário no banco usando o e-mail digitado
     $sql = "SELECT * FROM usuarios WHERE email = :email";
     $stmt = $pdo->prepare($sql);
     $stmt->bindParam(':email', $email);
     $stmt->execute();
     
-    // Transforma o resultado em um Array do PHP
     $usuario = $stmt->fetch(PDO::FETCH_ASSOC);
 
-    // 3. Verifica se o e-mail existe E se a senha bate com a criptografia
     if ($usuario && password_verify($senha, $usuario['senha'])) {
         
-        // Login aprovado! Guarda os dados na sessão
         $_SESSION['usuario_id'] = $usuario['id'];
         $_SESSION['usuario_nome'] = $usuario['nome'];
         
-        // Redireciona para a página segura (CRUD)
         header("Location: painel.php");
         exit;
         
     } else {
-        // Login reprovado (Item 8e do Roteiro: "Trata login com usuário ou senha inválidas")
         $erro = "<div class='alert alert-danger'>E-mail ou senha inválidos.</div>";
     }
 }

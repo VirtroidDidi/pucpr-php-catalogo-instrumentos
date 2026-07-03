@@ -1,5 +1,4 @@
 <?php
-// 1. Inicia a sessão no topo para podermos logar o usuário automaticamente
 session_start();
 require_once 'conexao.php';
 
@@ -23,17 +22,13 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             $stmt->bindParam(':email', $email);
             $stmt->bindParam(':senha', $senhaCriptografada);
             
-            // Se o cadastro der certo...
             if ($stmt->execute()) {
                 
-                // AUTO-LOGIN: Pega o ID do usuário que o MySQL acabou de criar
                 $novo_id = $pdo->lastInsertId();
                 
-                // Cria os "crachás" de sessão dele
                 $_SESSION['usuario_id'] = $novo_id;
                 $_SESSION['usuario_nome'] = $nome;
                 
-                // Redireciona imediatamente para a área segura (Painel)
                 header("Location: painel.php");
                 exit;
             }
